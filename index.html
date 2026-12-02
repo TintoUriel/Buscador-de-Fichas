@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Buscador de Fichas</title>
+  <meta name="description" content="Fichas de clientes: buscar, ver y editar.">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#f4f3ee">
+  <meta name="color-scheme" content="light only">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Fichas">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="js/app.js"></script>
+</head>
+<body>
+  <!-- Cargando -->
+  <section id="v-loading" class="screen center-screen">
+    <div class="spinner" aria-label="Cargando"></div>
+  </section>
+
+  <!-- Sin conexión al abrir por primera vez -->
+  <section id="v-error" class="screen center-screen" hidden>
+    <div class="auth-card">
+      <div class="brand-mark lg" data-icon="logo"></div>
+      <h1>No me pude conectar</h1>
+      <p class="muted" id="error-text">Revisá la conexión a internet y probá de nuevo.</p>
+      <button class="btn primary block" id="error-retry" type="button">Reintentar</button>
+    </div>
+  </section>
+
+  <!-- Entrar -->
+  <section id="v-login" class="screen center-screen" hidden>
+    <form class="auth-card" id="login-form" autocomplete="on">
+      <div class="brand-mark lg" data-icon="logo"></div>
+      <h1>Buscador de Fichas</h1>
+      <p class="muted">Ingresá la contraseña. Vas a quedar conectado en este dispositivo.</p>
+      <input type="text" name="username" autocomplete="username" value="Buscador de Fichas" hidden>
+      <label class="field">
+        <span class="sr-only">Contraseña</span>
+        <input type="password" id="login-pass" autocomplete="current-password" placeholder="Contraseña" required>
+      </label>
+      <p class="form-error" id="login-error" role="alert" hidden></p>
+      <button class="btn primary block" type="submit" id="login-btn">Entrar</button>
+    </form>
+  </section>
+
+  <!-- Configuración inicial (una sola vez) -->
+  <section id="v-setup" class="screen center-screen" hidden>
+    <form class="auth-card wide" id="setup-form">
+      <div class="brand-mark lg" data-icon="logo"></div>
+      <h1>Configuración inicial</h1>
+      <p class="muted">Esto se hace una sola vez. Después cada persona entra solo con su contraseña.</p>
+
+      <fieldset class="step">
+        <legend><span class="step-n">1</span> Contraseña para todos</legend>
+        <p class="hint">La usa el equipo para buscar y editar fichas.</p>
+        <input type="password" id="s-user" autocomplete="new-password" placeholder="Contraseña" required minlength="6">
+        <input type="password" id="s-user2" autocomplete="new-password" placeholder="Repetir contraseña" required minlength="6">
+      </fieldset>
+
+      <fieldset class="step">
+        <legend><span class="step-n">2</span> Contraseña de administrador</legend>
+        <p class="hint">Solo para vos: importar, exportar, ver fichas ocultas y cambiar contraseñas.</p>
+        <input type="password" id="s-admin" autocomplete="new-password" placeholder="Contraseña de admin" required minlength="6">
+        <input type="password" id="s-admin2" autocomplete="new-password" placeholder="Repetir contraseña de admin" required minlength="6">
+      </fieldset>
+
+      <fieldset class="step">
+        <legend><span class="step-n">3</span> Permiso para guardar en GitHub</legend>
+        <ol class="token-steps">
+          <li>Abrí <a id="token-link" target="_blank" rel="noopener">crear token en GitHub</a>.</li>
+          <li><b>Repository access:</b> “Only select repositories” y elegí <b class="repo-name"></b>.</li>
+          <li><b>Permissions → Contents:</b> “Read and write”.</li>
+          <li><b>Expiration:</b> la más larga posible.</li>
+          <li>Tocá “Generate token”, copialo y pegalo acá.</li>
+        </ol>
+        <input type="password" id="s-token" autocomplete="off" placeholder="github_pat_…" required spellcheck="false">
+      </fieldset>
+
+      <p class="form-error" id="setup-error" role="alert" hidden></p>
+      <button class="btn primary block" type="submit" id="setup-btn">Crear y entrar</button>
+    </form>
+  </section>
+
+  <!-- Lista y buscador -->
+  <section id="v-list" class="screen" hidden>
+    <header class="list-header">
+      <div class="demo-wrap" id="demo-bar" hidden>
+        <div class="demo-bar">
+          <span class="demo-text"><b>Modo ejemplo</b> · clientes inventados, no se guarda nada</span>
+          <span class="demo-actions">
+            <button class="btn" type="button" data-act="exit-demo">Salir del ejemplo</button>
+          </span>
+        </div>
+      </div>
+      <div class="bar">
+        <div class="brand">
+          <span class="brand-mark" data-icon="logo"></span>
+          <span class="brand-name">Buscador de Fichas</span>
+          <span class="badge" id="admin-badge" hidden>Admin</span>
+        </div>
+        <div class="bar-right">
+          <button class="sync-pill" type="button" data-sync></button>
+          <button class="icon-btn" type="button" id="menu-btn" aria-label="Menú" data-icon="more"></button>
+        </div>
+      </div>
+      <div class="search">
+        <span class="search-icon" data-icon="search"></span>
+        <input id="q" type="search" placeholder="Buscar cliente…" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search" aria-label="Buscar cliente">
+        <button class="search-clear" id="q-clear" type="button" aria-label="Borrar búsqueda" data-icon="x" hidden></button>
+      </div>
+    </header>
+    <main class="page">
+      <p class="list-meta" id="list-meta"></p>
+      <div class="results" id="results"></div>
+    </main>
+    <button class="fab" id="new-btn" type="button"><span data-icon="plus"></span><span>Nueva ficha</span></button>
+  </section>
+
+  <!-- Ficha -->
+  <section id="v-ficha" class="screen" hidden>
+    <header class="bar sticky">
+      <button class="icon-btn" type="button" id="back-btn" aria-label="Volver" data-icon="back"></button>
+      <div class="bar-right">
+        <button class="sync-pill" type="button" data-sync></button>
+        <button class="btn primary" type="button" id="save-btn">Guardar</button>
+      </div>
+    </header>
+    <main class="page ficha">
+      <div class="banner" id="f-banner" hidden></div>
+      <input id="f-nombre" class="f-nombre" placeholder="Nombre del cliente" autocomplete="off" aria-label="Nombre del cliente">
+      <textarea id="f-texto" class="f-texto" placeholder="Escribí acá los datos del cliente…" aria-label="Ficha"></textarea>
+      <div class="f-extra" id="f-extra"></div>
+    </main>
+  </section>
+
+  <!-- Fichas ocultas (admin) -->
+  <section id="v-ocultas" class="screen" hidden>
+    <header class="list-header">
+      <div class="bar">
+        <button class="icon-btn" type="button" data-back aria-label="Volver" data-icon="back"></button>
+        <h1 class="bar-title">Fichas ocultas</h1>
+        <span class="bar-spacer"></span>
+      </div>
+      <div class="search">
+        <span class="search-icon" data-icon="search"></span>
+        <input id="q-ocultas" type="search" placeholder="Buscar en ocultas…" autocomplete="off" spellcheck="false" aria-label="Buscar en ocultas">
+      </div>
+    </header>
+    <main class="page">
+      <p class="list-meta" id="ocultas-meta"></p>
+      <div class="results" id="ocultas-results"></div>
+    </main>
+  </section>
+
+  <!-- Revisar importación (admin) -->
+  <section id="v-import" class="screen" hidden>
+    <header class="bar sticky">
+      <button class="icon-btn" type="button" data-back aria-label="Cancelar" data-icon="back"></button>
+      <h1 class="bar-title">Revisar importación</h1>
+      <span class="bar-spacer"></span>
+    </header>
+    <main class="page" id="import-body"></main>
+    <div class="bottom-bar">
+      <p id="import-count"></p>
+      <button class="btn primary" type="button" id="import-ok">Importar</button>
+    </div>
+  </section>
+
+  <input type="file" id="file-input" accept=".zip,.docx,.txt,application/zip" multiple hidden>
+
+  <dialog id="menu" class="menu"></dialog>
+  <dialog id="dlg" class="dlg"></dialog>
+  <dialog id="progress" class="dlg progress">
+    <h2 id="progress-title"></h2>
+    <div class="progress-bar"><span id="progress-fill"></span></div>
+    <p class="muted" id="progress-text"></p>
+  </dialog>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>
