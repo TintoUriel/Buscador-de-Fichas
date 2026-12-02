@@ -1,0 +1,28 @@
+{
+  "v": 2,
+  "iter": 600000,
+  "user": {
+    "salt": "15cKABBWbi8hPtb6E31FhA==",
+    "wrap": {
+      "v": 1,
+      "z": 1,
+      "iv": "YeHmb3lvkLx+cyu4",
+      "ct": "Ne2Q9+iL4k4toCtgQApKb8Uq1gMwE+Dwc0NaAo1QQJby4kUmK17xSzxUgbNNN+2vzMnzn2chAt8UDHQzadxOK9oqKJp0KAvSWCWwmu2Xfsqr+aJjOnZvtQ=="
+    }
+  },
+  "admin": {
+    "salt": "Rg+zc6f1nO8oxtm7q23W1Q==",
+    "wrap": {
+      "v": 1,
+      "z": 1,
+      "iv": "w7+wdrKqYTUEoHTk",
+      "ct": "csMVh/VTOvryJZXTmY34htG9Y7Hb0kNi8xbY4dhf8POAQqC7+k1aMTbvl58qy72LMLj7FEa0bNNPZ1SelWMPq4vsV284HIC7xEyMNgtqe0LBOMDCc5NkdFc6j1acdMEnlcOkOz+Od/IcLzMuJ0u+ZqkQySjDMgYw/e+fRCd7SoGEu3qoYQE7Biu3"
+    }
+  },
+  "token": {
+    "v": 1,
+    "z": 1,
+    "iv": "fzFy3+p/GJADGX6l",
+    "ct": "X1eyRXuCMDabg6EGkHtRB9/e7EWT53mY+J9fPv7+qAzClThmuiu9MPomuJBVfWfvSKETd2Ytdg/RgGgtW79fTc7QIJCFTUhOjCP56thlD59C6GUkvRZinhioiO7sUn1tWZ9NE3edk374mZbPEsD6uhgkpp9JU56JmmA7N7uII28aTEP3S9iFq2+8nfzF"
+  }
+}
